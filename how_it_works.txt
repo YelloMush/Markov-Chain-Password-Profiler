@@ -1,0 +1,28 @@
+# How It Works: Markov Chain Password Profiler
+
+## Overview
+This application is designed to analyze the complexity and predictability of passwords in real-time. It uses two mathematical concepts to profile the inputted string: a 1st-Order Markov Chain and Shannon Entropy. 
+
+The architecture consists of a React frontend (Vite + Tailwind + Recharts) and an asynchronous Python FastAPI backend.
+
+## 1. The Markov Chain Model
+A Markov Chain is a stochastic model describing a sequence of possible events in which the probability of each event depends only on the state attained in the previous event. 
+
+In this application, we use a **1st-Order Markov Chain** for character transitions:
+- **Training Data**: The backend is initialized with a mock dataset of common passwords (e.g., "password", "123456", "qwerty").
+- **Transition Matrix**: At startup, it scans through the training data and counts how often character `A` is followed by character `B`. It then converts these counts into probabilities (e.g., if 'p' is followed by 'a' 80% of the time, the transition probability p -> a is 0.8).
+- **Calculation**: When a user inputs a password, the system looks at each character transition. It multiplies the probabilities of all observed transitions to calculate the overall sequence probability. If a user types a highly common sequence like "pass", the transition probabilities will be high. If they type a random string like "p$q!", the transition probabilities for those characters in the training data will likely be 0.
+
+## 2. Shannon Entropy Calculates Complexity
+The Shannon Entropy is a measure of the unpredictability or information content in a string, independent of the training dataset.
+
+**Formula**: H(X) = - Σ ( P(x) * log2 P(x) )
+- P(x) is the frequency of each unique character in the password divided by the total password length.
+- The formula iterates through each unique character, calculating its probability of occurring in the specific string, and then sums the logarithmic probabilities.
+- **Meaning**: A higher entropy score means the password uses a wider, more even distribution of different characters. A password like "11111" will have very low entropy (1 unique character), whereas "a!7B_9z" will have high entropy.
+
+## 3. Real-Time Interactions & The Vibe
+The Single Page React App is built to feel like a cybersecurity terminal. 
+- **Debouncing**: As you type, the frontend waits for a 150ms pause before firing an API request, preventing the backend from being rapidly overwhelmed while maintaining a real-time feel.
+- **Asynchronous Execution**: The FastAPI endpoint uses `asyncio.to_thread` to push the CPU-bound mathematical calculations into background threads, ensuring the main application event loop remains unblocked and responsive to rapid keystrokes.
+- **Visualization**: Recharts maps the Shannon Entropy score on a dynamic line chart. We use Tailwind CSS dynamically to shift the color of the application (red -> yellow -> green) based on how mathematically complex the password becomes.

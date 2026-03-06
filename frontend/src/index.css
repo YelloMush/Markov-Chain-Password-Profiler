@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  display: flex;
+  min-height: 100vh;
+  min-width: 100vw;
+  background-color: #0a0a0a;
+}
+#root {
+  width: 100%;
+  display: flex;
+}
+
+/* Remove default browser input styling */
+input {
+  all: unset;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+input:focus {
+  outline: none;
+}
+
+input::placeholder {
+  color: #333333;
+}
